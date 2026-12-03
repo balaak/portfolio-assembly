@@ -181,6 +181,8 @@ export function renderWork() {
       <div class="container">
         <div class="filter-row reveal"><span class="mono filter-label">Filter</span><div class="filter-chips">${filters}</div></div>
         <div class="work-rows" id="work-rows">${rows}</div>
+        <p class="lede reveal">Want the rest? Fifteen years of shots, builds and audits, all on one wall.</p>
+        <p class="lede reveal"><a href="archive.html" class="link-arrow">Explore the full archive →</a></p>
       </div>
     </section>`;
 
