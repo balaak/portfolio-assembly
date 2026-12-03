@@ -85,6 +85,9 @@ Dual theme via `[data-theme="dark|light"]` on `<html>`. **Dark is default.** A h
 4. **Odometer scoreboard** — big numbers count up on scroll-in
 5. **Scroll-pinned process** — steps advance as you scroll
 6. **Timeline reveal** — career chapters slide in
+7. **Archive wall** (`archive.html`, own tab, approved by Bala Dec 2026) — a 3D field of every shot and build. Scroll flies forward / back, drag pans, tap zooms (FLIP lightbox).
+   - **Paper bend:** while flying, each picture card is redrawn as 8 hinged bands that cup back from the middle (≈13°/hinge at full speed), like paper or a jellyfish bell; reverse cups the other way. Per-card springs (stiffness 0.05–0.075, damping 0.30–0.36) give a ripple with one soft overshoot, no jiggle, then land dead flat. Only cards within ~2000px of depth bend. Typeset cards and logos lean instead.
+   - Drag adds a gentle lean against the drag direction. Reduced motion: no bend, no lean.
 
 **Rules:** reveals fire **once** (no re-trigger jitter) · counters ease-out · honor `prefers-reduced-motion` (skip transforms, show end-state) · target 60fps, `will-change` only on active elements.
 
