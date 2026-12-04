@@ -133,28 +133,24 @@
   body.timeline .stage{cursor:ns-resize}
 
   /* ── intro: the OS window that opens into the wall ── */
-  .intro-wrap{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;
-    background:color-mix(in oklch,var(--bg) 55%,transparent);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
-    transition:background .7s var(--ease-wipe),backdrop-filter .7s}
-  .win{width:min(520px,100%);border-radius:var(--r-md);overflow:hidden;background:var(--bg-elevated);
-    border:1px solid var(--border-strong);box-shadow:0 30px 80px oklch(0 0 0 / .5);
-    transition:transform .75s var(--ease-wipe),opacity .45s .3s}
-  .chrome{display:flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-bottom:1px solid var(--border);background:var(--surface)}
-  .chrome i{width:11px;height:11px;border-radius:50%;background:var(--border-strong)}
-  .chrome i:nth-child(1){background:var(--tomato)} .chrome i:nth-child(2){background:var(--orange)} .chrome i:nth-child(3){background:var(--sage)}
-  .chrome span{flex:1;text-align:center;color:var(--ink-3);margin-right:44px;font-size:10.5px}
-  .win-body{padding:40px 32px 32px}
+  .intro-wrap{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:rgb(7,8,19);
+    transition:background .7s var(--ease-wipe)}
   .ascii{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .6s}
-  .intro-wrap>.win{position:relative;z-index:1}
-  .intro-wrap.opening .ascii{opacity:0}
-  .win-body .mono{color:var(--ink-3)}
-  .win-body h2{margin-top:16px;font-size:clamp(32px,5vw,44px);font-weight:500;letter-spacing:-1.1px;line-height:1.05}
-  .win-body p{margin-top:16px;color:var(--ink-2);line-height:1.5}
-  .cta{margin-top:32px;height:48px;padding:0 24px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);
+  body.intro .bar{z-index:50;background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+  body.intro .bar a,body.intro .bar .theme,body.intro .bar .tag{color:#f4f1ea}
+  .landing{position:relative;z-index:1;width:min(780px,100%);text-align:center;color:#f4f1ea;
+    transition:transform .75s var(--ease-wipe),opacity .45s}
+  .landing::before{content:"";position:absolute;inset:-70px -140px;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse at center,rgba(7,8,19,.86) 0,rgba(7,8,19,.62) 42%,rgba(7,8,19,0) 72%)}
+  .landing .mono{color:oklch(0.82 0.08 290)}
+  .landing h2{margin-top:20px;font-size:clamp(40px,7.2vw,84px);font-weight:500;letter-spacing:-.035em;line-height:1.02}
+  .landing p{margin:22px auto 0;max-width:520px;color:oklch(0.84 0.014 85);font-size:clamp(16px,1.6vw,19px);line-height:1.55}
+  .cta{margin-top:36px;height:52px;padding:0 28px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);
     font-weight:500;display:inline-flex;align-items:center;gap:10px;transition:transform .15s}
   .cta:hover{transform:translateY(-1px)}
-  .intro-wrap.opening{background:transparent;backdrop-filter:blur(0);-webkit-backdrop-filter:blur(0)}
-  .intro-wrap.opening .win{opacity:0}
+  .intro-wrap.opening{background:transparent}
+  .intro-wrap.opening .ascii{opacity:0}
+  .intro-wrap.opening .landing{opacity:0;transform:scale(1.06)}
   .intro-wrap.gone{display:none}
 
   /* ── lightbox: a tile opened in the same OS-window frame ── */
@@ -207,7 +203,7 @@
     .dock button,.dock a{padding:0 12px}
   }
   @media (prefers-reduced-motion:reduce){
-    .settling .tile,.win,.intro-wrap,.lb,.lb .win,.headline,.dock{transition:none !important}
+    .settling .tile,.win,.landing,.intro-wrap,.lb,.lb .win,.headline,.dock{transition:none !important}
   }
 </style>
 </head>
@@ -249,14 +245,11 @@
 
 <div class="intro-wrap" id="intro">
   <canvas class="ascii" id="ascii" aria-hidden="true"></canvas>
-  <section class="win" id="introWin" role="dialog" aria-labelledby="introTitle">
-    <div class="chrome"><i></i><i></i><i></i><span class="mono">archive — ~/bala</span></div>
-    <div class="win-body">
-      <p class="mono" data-range>Index</p>
-      <h2 id="introTitle">Everything else I’ve made.</h2>
-      <p>Shots, case studies and experiments, all on one wall. Roam it freely, or read it in order, year by year.</p>
-      <button class="cta" id="open">Open the archive <span aria-hidden="true">→</span></button>
-    </div>
+  <section class="landing" id="introWin" aria-labelledby="introTitle">
+    <p class="mono" data-range>Index</p>
+    <h2 id="introTitle">Everything else I’ve made.</h2>
+    <p>Shots, case studies and experiments, all on one wall. Roam it freely, or read it in order, year by year.</p>
+    <button class="cta" id="open">Open the archive <span aria-hidden="true">→</span></button>
   </section>
 </div>
 
@@ -308,7 +301,7 @@
     }
     // centre glow + line
     const g=ctx.createRadialGradient(cx,cy,0,cx,cy,w*.22);g.addColorStop(0,'rgba(90,100,255,.35)');g.addColorStop(1,'rgba(90,100,255,0)');
-    ctx.fillStyle=g;ctx.fillRect(0,cy-h*.3,w,h*.6);
+    ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     const L=ctx.createLinearGradient(0,0,w,0);
     L.addColorStop(0,'rgba(120,90,255,0)');L.addColorStop(.12,'rgba(120,90,255,.7)');L.addColorStop(.5,'rgba(235,235,255,1)');L.addColorStop(.88,'rgba(255,170,150,.9)');L.addColorStop(1,'rgba(255,200,150,1)');
     ctx.strokeStyle=L;for(const [lw,al] of [[14,.10],[5,.3],[1.6,1]]){ctx.globalAlpha=al;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(0,cy);ctx.lineTo(w,cy);ctx.stroke()}
@@ -923,12 +916,9 @@ lb.addEventListener('click', (e) => { if (e.target === lb) closeTile(); });
 
 /* ── intro: the OS window zooms open into the wall ── */
 $('open').onclick = () => {
-  const wrap = $('intro'), win = $('introWin');
+  const wrap = $('intro');
   document.body.classList.remove('intro');
   if (reduce) { wrap.classList.add('gone'); stage.focus(); return; }
-  const r = win.getBoundingClientRect();
-  const s = Math.max(innerWidth / r.width, innerHeight / r.height) * 1.08;
-  win.style.transform = `scale(${s})`;
   wrap.classList.add('opening');
   // the wall drifts in under it: one settle from a tight cluster
   setTimeout(() => wrap.classList.add('gone'), 760);
