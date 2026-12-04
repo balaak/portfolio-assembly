@@ -64,6 +64,9 @@
     background:var(--bg-elevated);border-color:var(--border-strong);container-type:inline-size}
   .tile.logo .mark{font-weight:600;letter-spacing:-.03em;font-size:clamp(14px,13cqi,40px);line-height:1;color:var(--ink);text-align:center;padding:0 8%}
   .tile.logo .yrs{font-size:clamp(8px,4.2cqi,11px);color:var(--ink-3)}
+  /* Glyph Tide: a field of glyphs in the brand primary behind the wordmark; parts around the cursor on hover */
+  .tile.logo .tide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .tile.logo .mark,.tile.logo .yrs{position:relative}
   /* designed cards for products with no screen to show (agents, CLIs, systems
      in progress). Sized in --u (1% of the card's width, set from JS) so the same card reads as a tile and zoomed in. */
   .cardx{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;
@@ -459,6 +462,76 @@ items.forEach((it, i) => { it.ix = String(i + 1).padStart(3, '0'); });
 const y0 = items[0].year, y1 = items[items.length - 1].year;
 document.querySelectorAll('[data-range]').forEach((n) => { n.textContent = `Index · ${y0} → ${y1}`; });
 
+/* ── Glyph Tide on the company cards ──
+   Waves of glyphs flood and drain behind each wordmark, drawn in the brand
+   primary only (alpha does the shading). Hover parts the water around the
+   cursor. Sized relative to the card (≈43 columns) so it reads the same on the
+   wall, the timeline and zoomed in. Only the few nearest cards animate. */
+const TIDE_MAX = 6, tides = [];
+const tHash = (s) => { let h = 2166136261; for (const c of s) h = Math.imul(h ^ c.charCodeAt(0), 16777619); return h >>> 0; };
+const tCell = (i, j, s) => { let h = Math.imul(i * 374761393 + j * 668265263 + s, 1274126177); h = (h ^ (h >>> 13)) >>> 0; return (Math.imul(h, 1103515245) >>> 0) / 4294967296; };
+const tSmooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+function mountTide(it, tile) {
+  const cv = tile.querySelector('canvas.tide'), ctx = cv.getContext('2d');
+  const sd = tHash(it.logo), ph = (sd % 628) / 100, ph2 = ((sd >> 8) % 628) / 100, ph3 = ((sd >> 16) % 628) / 100;
+  const T = { it, vis: false, w: 0, h: 0, t: sd % 400, last: 0, m: { x: 0, y: 0, tx: 0, ty: 0, s: 0, on: 0 }, prim: '', font: '', n: 0 };
+  const draw = () => {
+    const { w, h, m } = T; if (!w) return;
+    const CELL = Math.max(4, w / 43), R = CELL * 10.3;
+    ctx.clearRect(0, 0, w, h);
+    ctx.font = `600 ${(CELL * 1.07).toFixed(2)}px ${T.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = T.prim;
+    const nx = Math.ceil(w / CELL), ny = Math.ceil(h / CELL), tide = .34 + .13 * Math.sin(T.t * .016 + ph3), t = T.t;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const x = i * CELL + CELL / 2, y = j * CELL + CELL / 2, u = i * .075, v = j * .13;
+      const hf = .5 + .5 * (.55 * Math.sin(u * 1.3 + Math.sin(v * .9 + t * .009) * 1.7 + ph) + .45 * Math.sin(v * 1.15 - u * .45 + t * .012 + ph2));
+      const d = hf - tide, n = tCell(i, j, sd | 0);
+      const cx = (x - w / 2) / (w * .5), cy = (y - h / 2) / (h * .5), k = .18 + .82 * tSmooth(.2, .9, Math.sqrt(cx * cx * .5 + cy * cy * 1.9));
+      let ch = '', a = 0;
+      if (d < -.14) { if (n < .07) { ch = '.'; a = .22; } }
+      else if (d < 0) { if (n < .55) { ch = n < .25 ? '·' : ':'; a = .26 + (d + .14) * 1.2; } }
+      else if (d < .07) { ch = n < .4 ? '+' : n < .75 ? '*' : '#'; a = .95; }
+      else { const streak = tCell(j, (i / 9) | 0, (sd | 0) + 7) < .32; ch = streak ? '-' : n < .5 ? ':' : n < .8 ? ';' : '|'; a = Math.min(.85, .4 + d * 1.6) * (streak ? 1 : .8); }
+      if (!ch) continue;
+      let px = x, py = y, al = a * (a > .9 ? Math.max(k, .35) : k);
+      if (m.s > .01) {
+        const dx = x - m.x, dy = y - m.y, dist = Math.hypot(dx, dy) || 1;
+        if (dist < R) { const f = 1 - dist / R, push = f * f * CELL * 2.5 * m.s; px += dx / dist * push; py += dy / dist * push; al = Math.min(1, al + f * .75 * m.s + .08); }
+      }
+      ctx.globalAlpha = Math.min(1, al); ctx.fillText(ch, px, py);
+    }
+    ctx.globalAlpha = 1;
+  };
+  T.step = (now) => {
+    const m = T.m, hov = m.on || m.s > .01;
+    if (now - T.last < (hov ? 33 : 50)) return; T.last = now;
+    if (!reduce) T.t++;
+    m.x += (m.tx - m.x) * .22; m.y += (m.ty - m.y) * .22; m.s += (m.on - m.s) * .12;
+    if (!(T.n++ % 90)) T.prim = getComputedStyle(cv).getPropertyValue('--accent').trim();
+    draw();
+  };
+  const size = () => {
+    const w = cv.clientWidth, h = cv.clientHeight; if (!w || !h) return;
+    const d = Math.min(devicePixelRatio || 1, 2) * 1.25; T.w = w; T.h = h; cv.width = w * d; cv.height = h * d; ctx.setTransform(d, 0, 0, d, 0, 0);
+    const cs = getComputedStyle(cv); T.prim = cs.getPropertyValue('--accent').trim(); T.font = cs.getPropertyValue('--font-mono').trim(); draw();
+  };
+  new ResizeObserver(size).observe(cv);
+  new IntersectionObserver((e) => { T.vis = e[0].isIntersecting; }).observe(cv);
+  const at = (e) => { const r = cv.getBoundingClientRect(); if (!r.width) return; T.m.tx = (e.clientX - r.left) * (T.w / r.width); T.m.ty = (e.clientY - r.top) * (T.h / r.height); };
+  tile.addEventListener('pointerenter', (e) => { at(e); T.m.x = T.m.tx; T.m.y = T.m.ty; T.m.on = 1; });
+  tile.addEventListener('pointermove', at);
+  tile.addEventListener('pointerleave', () => { T.m.on = 0; });
+  tides.push(T);
+}
+let tideRaf = 0;
+function tideFrame(now) {
+  tideRaf = requestAnimationFrame(tideFrame);
+  if (document.body.classList.contains('intro') || $('lb').classList.contains('open')) return;
+  const live = tides.filter((T) => T.vis && T.w && (mode !== 'wall' || (T.it.depth < 1700 && +T.it.el.style.opacity > 0.55)));
+  live.sort((a, b) => (a.it.depth || 0) - (b.it.depth || 0));
+  live.forEach((T, i) => { if (i < TIDE_MAX && (!reduce || T.m.on || T.m.s > .01)) T.step(now); });
+}
+tideRaf = requestAnimationFrame(tideFrame);
+
 /* ── build tiles ── */
 items.forEach((it) => {
   const b = document.createElement('button');
@@ -469,7 +542,7 @@ items.forEach((it) => {
     b.innerHTML = `<span class="cardx ${it.card.cls}">${it.card.html}</span>`;
   } else if (it.logo) {
     b.classList.add('logo');
-    b.innerHTML = `<span class="mark">${it.logo}</span><span class="mono yrs">${it.meta.split(' · ').pop()}</span>`;
+    b.innerHTML = `<canvas class="tide" aria-hidden="true"></canvas><span class="mark">${it.logo}</span><span class="mono yrs">${it.meta.split(' · ').pop()}</span>`;
   } else if (it.video) {
     b.classList.add('motion');
     // src is attached lazily, only once the tile is near enough to play
@@ -479,6 +552,7 @@ items.forEach((it) => {
     b.innerHTML = `<img src="${it.src}" alt="" loading="lazy" decoding="async" draggable="false">`;
   }
   it.el = b; layer.appendChild(b);
+  if (it.logo) mountTide(it, b);
 });
 
 /* ── layouts ─────────────────────────────────────────────────────────────
