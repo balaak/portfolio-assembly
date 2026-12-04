@@ -133,18 +133,18 @@
   body.timeline .stage{cursor:ns-resize}
 
   /* ── intro: the OS window that opens into the wall ── */
-  .intro-wrap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+  .intro-wrap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;
     padding:0 var(--pad) clamp(36px,10vh,96px);background:rgb(7,8,19);transition:background .7s var(--ease-wipe)}
   .ascii{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .6s}
   body.intro .bar{z-index:50;background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   body.intro .bar a,body.intro .bar .theme,body.intro .bar .tag{color:#f4f1ea}
   /* copy zone: bottom-left, on the nav's left margin; the ribbons own the upper 55% */
-  .landing{position:relative;z-index:1;width:min(640px,100%);text-align:left;color:#f4f1ea;
+  .landing{position:relative;z-index:1;width:min(640px,100%);text-align:center;color:#f4f1ea;
     transition:transform .75s var(--ease-wipe),opacity .45s}
   .landing .mono{color:oklch(0.82 0.08 290)}
   .landing h2{margin-top:16px;font-size:clamp(36px,4.6vw,62px);font-weight:500;letter-spacing:-.035em;line-height:1.02;
     background:linear-gradient(180deg,#fbf9f3 30%,oklch(0.80 0.02 85));-webkit-background-clip:text;background-clip:text;color:transparent}
-  .landing p{margin:18px 0 0;max-width:460px;color:oklch(0.80 0.014 85);font-size:clamp(15px,1.5vw,18px);line-height:1.55}
+  .landing p{margin:18px auto 0;max-width:460px;color:oklch(0.80 0.014 85);font-size:clamp(15px,1.5vw,18px);line-height:1.55}
   .cta{margin-top:28px;height:52px;padding:0 28px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);
     font-weight:500;display:inline-flex;align-items:center;gap:10px;transition:transform .15s}
   .cta:hover{transform:translateY(-1px)}
