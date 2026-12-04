@@ -133,24 +133,25 @@
   body.timeline .stage{cursor:ns-resize}
 
   /* ── intro: the OS window that opens into the wall ── */
-  .intro-wrap{position:fixed;inset:0;z-index:40;display:grid;place-items:center;padding:24px;background:rgb(7,8,19);
-    transition:background .7s var(--ease-wipe)}
+  .intro-wrap{position:fixed;inset:0;z-index:40;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;
+    padding:0 var(--pad) clamp(36px,10vh,96px);background:rgb(7,8,19);transition:background .7s var(--ease-wipe)}
   .ascii{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;transition:opacity .6s}
   body.intro .bar{z-index:50;background:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
   body.intro .bar a,body.intro .bar .theme,body.intro .bar .tag{color:#f4f1ea}
-  .landing{position:relative;z-index:1;width:min(780px,100%);text-align:center;color:#f4f1ea;
+  /* copy zone: bottom-left, on the nav's left margin; the ribbons own the upper 55% */
+  .landing{position:relative;z-index:1;width:min(640px,100%);text-align:left;color:#f4f1ea;
     transition:transform .75s var(--ease-wipe),opacity .45s}
-  .landing::before{content:"";position:absolute;inset:-70px -140px;z-index:-1;pointer-events:none;
-    background:radial-gradient(ellipse at center,rgba(7,8,19,.86) 0,rgba(7,8,19,.62) 42%,rgba(7,8,19,0) 72%)}
   .landing .mono{color:oklch(0.82 0.08 290)}
-  .landing h2{margin-top:20px;font-size:clamp(40px,7.2vw,84px);font-weight:500;letter-spacing:-.035em;line-height:1.02}
-  .landing p{margin:22px auto 0;max-width:520px;color:oklch(0.84 0.014 85);font-size:clamp(16px,1.6vw,19px);line-height:1.55}
-  .cta{margin-top:36px;height:52px;padding:0 28px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);
+  .landing h2{margin-top:16px;font-size:clamp(36px,4.6vw,62px);font-weight:500;letter-spacing:-.035em;line-height:1.02;
+    background:linear-gradient(180deg,#fbf9f3 30%,oklch(0.80 0.02 85));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .landing p{margin:18px 0 0;max-width:460px;color:oklch(0.80 0.014 85);font-size:clamp(15px,1.5vw,18px);line-height:1.55}
+  .cta{margin-top:28px;height:52px;padding:0 28px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);
     font-weight:500;display:inline-flex;align-items:center;gap:10px;transition:transform .15s}
   .cta:hover{transform:translateY(-1px)}
+  @media (max-width:640px){.cta{width:100%;justify-content:center}.landing p{max-width:none}}
   .intro-wrap.opening{background:transparent}
   .intro-wrap.opening .ascii{opacity:0}
-  .intro-wrap.opening .landing{opacity:0;transform:scale(1.06)}
+  .intro-wrap.opening .landing{opacity:0;transform:translateY(-12px) scale(1.04)}
   .intro-wrap.gone{display:none}
 
   /* ── lightbox: a tile opened in the same OS-window frame ── */
@@ -282,14 +283,14 @@
     w=r.width;h=r.height;cv.width=w*d;cv.height=h*d;ctx.setTransform(d,0,0,d,0,0);draw()};
   const rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${Math.max(0,Math.min(1,a)).toFixed(3)})`;
   const draw=()=>{
-    const cx=w/2,cy=h/2,hw=w/2,hh=h/2;
+    const cx=w/2,cy=h*.44,hw=w/2,hh=Math.min(cy,w*.4);
     ctx.globalCompositeOperation='source-over';ctx.fillStyle='rgb(7,8,19)';ctx.fillRect(0,0,w,h);
     ctx.globalCompositeOperation='lighter';ctx.lineCap='round';
     for(const R of rib) for(let s=-1;s<=1;s+=2) for(let v=-1;v<=1;v+=2){
       let px=cx,py=cy;
       for(let i=1;i<=SEG;i++){
         const u=i/SEG,x=cx+s*u*hw*1.03,y=cy+v*R.e*hh*Math.pow(u,R.p);
-        const f=.6+.4*Math.sin(u*9-t*R.sp*.05+R.ph), fade=Math.min(1,Math.max(0,(u-.1)/.3)), a=R.a*f*fade*(.35+.65*u);
+        const f=.6+.4*Math.sin(u*9-t*R.sp*.05+R.ph), fade=Math.min(1,Math.max(0,(u-.1)/.3)), a=R.a*f*fade*(.35+.65*u)*(v>0?.5:1);
         if(a>.01){ctx.strokeStyle=rgba(R.c,a*.16);ctx.lineWidth=R.w*5;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();
           ctx.strokeStyle=rgba(R.c,a);ctx.lineWidth=R.w;ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(x,y);ctx.stroke();}
         px=x;py=y;
@@ -300,7 +301,7 @@
           ctx.fillText(u>.45?'·':CH[(i*7+(t>>3))%CH.length],x,y)}}
     }
     // centre glow + line
-    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,w*.22);g.addColorStop(0,'rgba(90,100,255,.35)');g.addColorStop(1,'rgba(90,100,255,0)');
+    const g=ctx.createRadialGradient(cx,cy,0,cx,cy,Math.min(w*.13,h*.22));g.addColorStop(0,'rgba(90,100,255,.3)');g.addColorStop(1,'rgba(90,100,255,0)');
     ctx.fillStyle=g;ctx.fillRect(0,0,w,h);
     const L=ctx.createLinearGradient(0,0,w,0);
     L.addColorStop(0,'rgba(120,90,255,0)');L.addColorStop(.12,'rgba(120,90,255,.7)');L.addColorStop(.5,'rgba(235,235,255,1)');L.addColorStop(.88,'rgba(255,170,150,.9)');L.addColorStop(1,'rgba(255,200,150,1)');
@@ -309,6 +310,8 @@
     for(const r of [-3,-2,-1,1,2,3]){for(let x=cx-w*.3;x<cx+w*.3;x+=9){const k=Math.abs(x-cx)/(w*.3),f=.5+.5*Math.sin(x*.05-t*.12*(r>0?1:-1)+r);
       ctx.fillStyle=rgba([200,190,255],.5*(1-k)*f);ctx.fillText(CH[((x/9|0)*5+r+(t>>2))%CH.length&15%CH.length],x,cy+r*5.5)}}
     ctx.globalCompositeOperation='source-over';
+    const sc=ctx.createLinearGradient(0,cy+(h-cy)*.08,0,cy+(h-cy)*.5);sc.addColorStop(0,'rgba(7,8,19,0)');sc.addColorStop(1,'rgba(7,8,19,.95)');
+    ctx.fillStyle=sc;ctx.fillRect(0,cy+(h-cy)*.08,w,h);
   };
   const loop=ts=>{raf=requestAnimationFrame(loop); if(ts-last<33) return; last=ts;t++;draw()};
   const start=()=>{if(!raf&&vis&&!reduce) raf=requestAnimationFrame(loop)}, stop=()=>{cancelAnimationFrame(raf);raf=0};
