@@ -102,8 +102,8 @@
   .headline{position:fixed;inset:0;z-index:10;display:grid;place-items:center;pointer-events:none;text-align:center;
     transition:opacity .5s}
   .headline::before{content:"";position:absolute;width:min(760px,90vw);height:340px;
-    background:radial-gradient(closest-side,var(--bg) 35%,color-mix(in oklch,var(--bg) 0%,transparent));opacity:.92}
-  .headline > div{position:relative;padding:0 24px}
+    background:radial-gradient(closest-side,var(--bg) 35%,color-mix(in oklch,var(--bg) 0%,transparent));opacity:calc(.92*var(--hf,1))}
+  .headline > div{position:relative;padding:0 24px;opacity:var(--hf,1)}
   .headline .mono{color:var(--accent);margin-bottom:16px}
   .headline h1{font-size:clamp(36px,6vw,64px);font-weight:500;letter-spacing:-.03em;line-height:1.02}
   .headline p{margin:16px auto 0;max-width:440px;color:var(--ink-2);font-size:16px;line-height:1.5}
@@ -114,7 +114,8 @@
     border:1px solid var(--border);border-radius:var(--r-pill);background:var(--nav-glass);
     backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:opacity .4s, transform .4s}
   .dock button,.dock a{height:40px;min-width:40px;padding:0 16px;border-radius:var(--r-pill);display:grid;place-items:center;
-    color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+    color:var(--ink-2);text-decoration:none;white-space:nowrap;transition:background .15s,color .15s,scale 160ms cubic-bezier(.23,1,.32,1)}
+  .dock button:active,.dock a:active{scale:.97}
   .dock button:hover,.dock a:hover{background:var(--surface-2);color:var(--ink)}
   .dock button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
   .dock button:disabled{opacity:.35;pointer-events:none}
@@ -834,13 +835,27 @@ function settle(fn) {
 
 /* ── input: drag with inertia, wheel, keys ── */
 let drag = null, raf = 0;
+// centre headline blends away while you scroll / drag, then eases back once you stop
+let hf = 1; const hlEl = document.querySelector('.headline');
+function headlineTarget() {
+  if (reduce || mode !== 'wall') return 1;
+  const sp = Math.abs(cam.vx) + Math.abs(cam.vy) + Math.abs(cam.vz);
+  return 1 - 0.88 * Math.min(1, sp / 14);
+}
+function stepHeadline() {
+  const t = headlineTarget();
+  hf += (t - hf) * (t < hf ? 0.22 : 0.035);   // fades out quick, returns slowly
+  if (Math.abs(t - hf) < 0.005) hf = t;
+  hlEl.style.setProperty('--hf', hf.toFixed(3));
+  return hf !== t;
+}
 function loop() {
   raf = 0;
   if (drag) {
     // holding: the camera only moves with the pointer, but the cards keep
     // swinging; speed bleeds off when the pointer pauses
     cam.vx *= 0.7; cam.vy *= 0.7; cam.vz *= 0.7;
-    render(); raf = requestAnimationFrame(loop); return;
+    stepHeadline(); render(); raf = requestAnimationFrame(loop); return;
   }
   const k = 0.93;
   if (mode === 'wall') {
@@ -849,7 +864,7 @@ function loop() {
     const moving = Math.abs(cam.vx) + Math.abs(cam.vy) + Math.abs(cam.vz) > 0.2;
     if (!moving) cam.vx = cam.vy = cam.vz = 0;
     // keep ticking until the curve has eased back flat
-    if (moving || waving || Math.abs(flow.x) + Math.abs(flow.y) + Math.abs(flowV.x) + Math.abs(flowV.y) > 0) raf = requestAnimationFrame(loop);
+    if (stepHeadline() || moving || waving || Math.abs(flow.x) + Math.abs(flow.y) + Math.abs(flowV.x) + Math.abs(flowV.y) > 0) raf = requestAnimationFrame(loop);
   } else {
     cam.ty = clampTY(cam.ty + cam.vy); cam.vy *= k;
     if (Math.abs(cam.vy) > 0.2) raf = requestAnimationFrame(loop);
