@@ -96,5 +96,8 @@ const watch=(root=document)=>{if(io)root.querySelectorAll('.shiny-cta').forEach(
 window.ShinyButton={setState,bind};
 
 bind();watch();
-new MutationObserver(()=>{bind();watch()}).observe(document.body,{childList:true,subtree:true});
+// router-rendered pages land in #app; coalesce bursts of DOM changes into one scan per frame
+let scan=0;
+new MutationObserver(()=>{if(scan)return;scan=requestAnimationFrame(()=>{scan=0;bind();watch()})})
+  .observe(document.getElementById('app')||document.body,{childList:true,subtree:true});
 })();

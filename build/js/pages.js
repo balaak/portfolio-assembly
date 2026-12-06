@@ -491,13 +491,14 @@ export function renderContact() {
       e.preventDefault();
       const name = (form.querySelector('[name=name]').value || '').split(' ')[0] || 'thanks';
       const sb = form.querySelector('.shiny-cta');
+      if (sb && sb.dataset.state !== 'idle') return;   // already sending: ignore Enter-key re-submits
       const showDone = () => { form.innerHTML = `<div class="contact-success">
         <div class="success-glyph">✓</div>
         <h2 class="s-title">Got it, ${esc(name)}.</h2>
         <p class="lede">I read every message myself, usually within two working days. If it’s a fit, I’ll send a calendar link.</p>
         <a class="btn btn-primary" href="#/">Back to home</a>
       </div>`; };
-      // preview: loading → distortion-wave success → existing confirmation panel
+      // loading → distortion-wave success → confirmation panel (NOTE: the form has no backend yet)
       if (window.ShinyButton && sb) { ShinyButton.setState(sb, 'loading'); setTimeout(() => { ShinyButton.setState(sb, 'success'); setTimeout(showDone, 1500); }, 1200); } else showDone();
     });
   } };
