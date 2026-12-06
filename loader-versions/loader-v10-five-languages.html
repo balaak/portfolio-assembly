@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Loader v10: five languages</title>
+<link rel="stylesheet" href="../build/css/tokens.css?v=2" />
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:var(--bg);color:var(--ink);min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;justify-content:space-between;padding:20px 28px;border-bottom:1px solid var(--border)}
+header h1{font-size:.95rem;font-weight:500}header small{display:block;color:var(--ink-muted);font-weight:400;margin-top:4px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--border);border-radius:999px;padding:8px 18px;cursor:pointer}
+button:hover{border-color:var(--accent)}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,2.2vw,28px)}
+#greet{font-size:clamp(4rem,13vw,9rem);font-weight:500;line-height:1.35;height:1.35em;display:flex;align-items:center;justify-content:center;white-space:nowrap;letter-spacing:-.02em;transition:opacity .25s ease}
+#greet.out{opacity:0}
+#greet[lang="ar"]{font-family:'Noto Kufi Arabic',sans-serif}
+#greet[lang="hi"]{font-family:'Noto Sans Devanagari','Devanagari Sangam MN',sans-serif;font-size:clamp(3rem,10vw,7rem)}
+#greet[lang="ml"]{font-family:'Noto Sans Malayalam','Malayalam MN','Malayalam Sangam MN',sans-serif;font-size:clamp(3rem,10vw,7rem)}
+#greet[lang="ta"]{font-family:'Noto Sans Tamil','Tamil MN','Tamil Sangam MN',sans-serif;font-size:clamp(3rem,10vw,7rem)}
+#greet[lang="kn"]{font-family:'Noto Sans Kannada','Kannada MN','Kannada Sangam MN',sans-serif;font-size:clamp(3rem,10vw,7rem)}
+#count{font-family:var(--font-mono);font-size:1rem;color:var(--ink-muted);letter-spacing:.18em;min-width:3ch;display:inline-flex;align-items:center;gap:.9em;font-variant-numeric:tabular-nums}
+#count::before,#count::after{content:"";width:.4em;height:.4em;border-radius:50%;background:var(--accent)}
+</style></head><body>
+<header><h1>Loader v10: five languages<small>Arabic → English → Malayalam → Tamil → Kannada. Every change is a scramble.</small></h1><button id="replay">Replay</button></header>
+<div class="stage"><div id="greet"></div><div id="count">0</div></div>
+<script>
+const CFG = {"D": 5250, "starts": [0, 1050, 2100, 3150, 4200], "seq": [{"w": "مرحبا", "dir": "rtl", "lang": "ar", "type": "mix", "ms": 700}, {"w": "Hello", "dir": "ltr", "lang": "en", "type": "mix", "ms": 700}, {"w": "നമസ്കാരം", "dir": "ltr", "lang": "ml", "type": "mix", "ms": 700}, {"w": "வணக்கம்", "dir": "ltr", "lang": "ta", "type": "mix", "ms": 700}, {"w": "ನಮಸ್ಕಾರ", "dir": "ltr", "lang": "kn", "type": "mix", "ms": 700}]};
+const POOL = { ar:'ابتثجحخدذرزسشصضطظعغفقكلمنهوي', en:'abcdefghijklmnopqrstuvwxyz',
+  hi:'कखगघचछजझटठडढणतथदधनपफबभमयरलवशषसह',
+  ml:'കഖഗഘങചഛജഝഞടഠഡഢണതഥദധനപഫബഭമയരലവശഷസഹ', ta:'கஙசஞடணதநபமயரலவழளறன',
+  kn:'ಕಖಗಘಙಚಛಜಝಞಟಠಡಢಣತಥದಧನಪಫಬಭಮಯರಲವಶಷಸಹ' };
+const ZWNJ='‌', greet=document.getElementById('greet'), countEl=document.getElementById('count');
+const seg = Intl.Segmenter ? new Intl.Segmenter(undefined,{granularity:'grapheme'}) : null;
+const clusters = w => seg ? Array.from(seg.segment(w), x => x.segment) : Array.from(w);
+const rnd = s => Array.from(s)[Math.floor(Math.random()*Array.from(s).length)];
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const ease = t => t<.5 ? 8*t*t*t*t : 1-Math.pow(-2*t+2,4)/2;
+let animId = 0, prevCount = 0;
+async function show(i){
+  const id=++animId, g=CFG.seq[i], parts=clusters(g.w);
+  const fade = g.fade && i>0;
+  if(fade){ greet.classList.add('out'); await sleep(260); if(id!==animId) return; }
+  const prevLang = i>0 ? CFG.seq[i-1].lang : g.lang;
+  const n = Math.max(parts.length, prevCount); prevCount = parts.length;
+  greet.dir=g.dir; greet.lang=g.lang; greet.classList.remove('out');
+  const t0=performance.now();
+  if(g.type==='reveal'){            // real word, one letter at a time, never scrambled
+    greet.textContent=''; const ms=g.ms||450;
+    (function f(now){ if(id!==animId) return;
+      const k=Math.min(parts.length, Math.ceil(((now-t0)/ms)*parts.length));
+      greet.textContent=parts.slice(0,k).join('');
+      if(k<parts.length) setTimeout(()=>requestAnimationFrame(f),40); })(t0);
+  } else {                          // 'latin' = English letters only; 'mix' = leaving + entering script
+    const ms=g.ms||700, latin=g.type==='latin'; if(latin) greet.textContent='';
+    (function f(now){ if(id!==animId) return; const e=now-t0;
+      if(e>=ms){ greet.textContent=g.w; return; }
+      const out=[];
+      for(let k=0;k<n;k++){
+        if(e>=ms*(.35+.65*(k+1)/n)){ if(parts[k]!==undefined) out.push(parts[k]); }
+        else out.push(rnd(latin?POOL.en:POOL[Math.random()<.5?prevLang:g.lang]));
+      }
+      greet.textContent=out.join(latin?'':ZWNJ); setTimeout(()=>requestAnimationFrame(f),45); })(t0);
+  }
+}
+function play(){
+  animId++; prevCount=0; greet.textContent=''; greet.classList.remove('out'); countEl.textContent='0';
+  let step=-1; const t0=performance.now();
+  (function tick(now){
+    const e=now-t0, p=Math.min(e/CFG.D,1);
+    countEl.textContent=Math.round(ease(p)*100);
+    let want=step; CFG.starts.forEach((s,i)=>{ if(e>=s) want=i; });
+    if(want>step){ step=want; show(step); }
+    if(p<1) requestAnimationFrame(tick); else countEl.textContent='100';
+  })(t0);
+}
+document.getElementById('replay').addEventListener('click', play);
+document.fonts.ready.then(play);
+</script></body></html>

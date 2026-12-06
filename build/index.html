@@ -10,8 +10,9 @@
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/apple-touch-icon.png?v=1" />
 <link rel="preload" as="image" href="hero/portrait.jpg" crossorigin />
 <link rel="preload" as="font" type="font/woff2" href="assets/fonts/geist/Geist-Variable.woff2" crossorigin />
-<link rel="stylesheet" href="css/tokens.css" />
-<link rel="stylesheet" href="css/app.css" />
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-kufi/NotoKufiArabic-500.woff2" crossorigin />
+<link rel="stylesheet" href="css/tokens.css?v=2" />
+<link rel="stylesheet" href="css/app.css?v=8" />
 <link rel="stylesheet" href="css/motion.css" />
 <link rel="stylesheet" href="css/gradual-blur.css" />
 <link rel="stylesheet" href="css/shiny-button.css?v=6" />
@@ -21,7 +22,7 @@
 <body>
 
 <div id="progress"></div>
-<div id="preloader"><span id="preloader-count">0</span></div>
+<div id="preloader"><span id="preloader-greet" aria-hidden="true"></span><span id="preloader-count">0</span></div>
 
 <!-- curtain wipe (page transition) -->
 <div id="wipe"><div id="wipe-panel"></div><div id="wipe-label"></div></div>
@@ -102,6 +103,6 @@
 <!-- ═══ SCRIPTS ═══ -->
 <script src="https://unpkg.com/lenis@1.1.14/dist/lenis.min.js"></script>
 <script src="js/shiny-button.js?v=5" defer></script>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/app.js?v=12"></script>
 </body>
 </html>

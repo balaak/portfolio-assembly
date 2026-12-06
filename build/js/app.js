@@ -152,10 +152,54 @@ function boot() {
   if (reduce || !pre) { if (pre) pre.style.display = 'none'; finishPreloader(); return; }
 
   document.body.style.overflow = 'hidden';
-  const D = 1600, t0 = performance.now(), ease = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
+  const greetEl = document.getElementById('preloader-greet');
+  // Greeting sequence (v7): hala -> marhaba -> Hello.
+  // The Arabic is never scrambled: each word is revealed one letter at a time in
+  // reading order (right to left), so every frame is a valid start of the real
+  // word. Only the English word scrambles, using random English letters.
+  // Other versions are saved in build/experiments/ (v7 and the 5-language v10).
+  const seq = [
+    { w: 'هلا',   dir: 'rtl', lang: 'ar', ms: 450 },                        // hala: "hi"
+    { w: 'مرحبا', dir: 'rtl', lang: 'ar', ms: 600, fade: true },            // marhaba: "hello"
+    { w: 'Hello', dir: 'ltr', lang: 'en', ms: 900, fade: true, scramble: true },
+  ];
+  const STARTS = [0, 1100, 2600];                 // ms at which each word begins
+  const LATIN = 'abcdefghijklmnopqrstuvwxyz';
+  const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter(undefined, { granularity: 'grapheme' }) : null;
+  const clusters = (w) => (seg ? Array.from(seg.segment(w), (x) => x.segment) : Array.from(w));
+  const rnd = (set) => set[Math.floor(Math.random() * set.length)];
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  let animId = 0;
+  const showWord = async (i) => {
+    const id = ++animId, g = seq[i];
+    if (g.fade) { greetEl.classList.add('out'); await sleep(260); if (id !== animId) return; }
+    greetEl.textContent = ''; greetEl.dir = g.dir; greetEl.lang = g.lang; greetEl.classList.remove('out');
+    const parts = clusters(g.w), t0s = performance.now();
+    if (g.scramble) {
+      (function frame(now) {
+        if (id !== animId) return;
+        const el = now - t0s; let out = '';
+        for (let k = 0; k < parts.length; k++) out += el >= g.ms * (0.35 + 0.65 * (k + 1) / parts.length) ? parts[k] : rnd(LATIN);
+        greetEl.textContent = out;
+        if (el < g.ms) setTimeout(() => requestAnimationFrame(frame), 45); else greetEl.textContent = g.w;
+      })(t0s);
+    } else {
+      (function frame(now) {
+        if (id !== animId) return;
+        const k = Math.min(parts.length, Math.ceil(((now - t0s) / g.ms) * parts.length));
+        greetEl.textContent = parts.slice(0, k).join('');
+        if (k < parts.length) setTimeout(() => requestAnimationFrame(frame), 40);
+      })(t0s);
+    }
+  };
+  let step = 0;
+  showWord(0);
+  const D = 4200, t0 = performance.now(), ease = (t) => (t < 0.5 ? 8 * t * t * t * t : 1 - Math.pow(-2 * t + 2, 4) / 2);
   (function tick(now) {
     const p = Math.min((now - t0) / D, 1);
     countEl.textContent = Math.round(ease(p) * 100);
+    let want = step; STARTS.forEach((st, i) => { if (now - t0 >= st) want = i; });
+    if (want > step) { step = want; showWord(step); }
     if (p < 1) requestAnimationFrame(tick);
     else {
       countEl.textContent = '100';
