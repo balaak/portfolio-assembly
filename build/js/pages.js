@@ -78,8 +78,8 @@ export function renderHome() {
       <div class="hero-copy reveal">
         <h1 class="hero-title">Leading product design <br class="hm">for startups <br class="hb">and <br class="hm">enterprises for <br>14+&nbsp;years.</h1>
         <div class="hero-cta">
-          <a class="btn btn-accent" href="#/work/payment-gateway-sdk">Read case study →</a>
-          <a class="btn btn-ghost" href="${esc(PROFILE.resumeUrl)}" download>Download résumé ↓</a>
+          <a class="shiny-cta shiny-cta--m fxc" href="#/work/payment-gateway-sdk"><span>Read case study →</span></a>
+          <a class="btn-sec" href="${esc(PROFILE.resumeUrl)}" download>Download résumé ↓</a>
         </div>
       </div>
       <div class="hero-cue">Scroll</div>
@@ -464,7 +464,7 @@ export function renderContact() {
           </div>
         </label>
         <label><span class="mono">Tell me about it</span><textarea name="message" rows="6" required placeholder="The team, the product, the problem, what success looks like."></textarea></label>
-        <div class="form-foot"><button class="btn btn-accent" type="submit">Send message →</button><span class="mono">I reply within 2 working days.</span></div>
+        <div class="form-foot"><button class="shiny-cta shiny-cta--m st fxc" type="submit" data-state="idle"><span><em class="s s-idle">Send message →</em><em class="s s-busy"><b class="px"><i></i><i></i><i></i></b>Sending…</em><em class="s s-ok"><svg viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></svg>Message sent</em></span></button><span class="mono">I reply within 2 working days.</span></div>
       </form>
       <aside class="contact-aside reveal">
         <div class="aside-card"><span class="mono">Direct</span>
@@ -490,12 +490,16 @@ export function renderContact() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const name = (form.querySelector('[name=name]').value || '').split(' ')[0] || 'thanks';
-      form.innerHTML = `<div class="contact-success">
+      const sb = form.querySelector('.shiny-cta');
+      if (sb && sb.dataset.state !== 'idle') return;   // already sending: ignore Enter-key re-submits
+      const showDone = () => { form.innerHTML = `<div class="contact-success">
         <div class="success-glyph">✓</div>
         <h2 class="s-title">Got it, ${esc(name)}.</h2>
         <p class="lede">I read every message myself, usually within two working days. If it’s a fit, I’ll send a calendar link.</p>
         <a class="btn btn-primary" href="#/">Back to home</a>
-      </div>`;
+      </div>`; };
+      // loading → distortion-wave success → confirmation panel (NOTE: the form has no backend yet)
+      if (window.ShinyButton && sb) { ShinyButton.setState(sb, 'loading'); setTimeout(() => { ShinyButton.setState(sb, 'success'); setTimeout(showDone, 1500); }, 1200); } else showDone();
     });
   } };
 }

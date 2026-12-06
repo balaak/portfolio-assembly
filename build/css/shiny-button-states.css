@@ -1,0 +1,122 @@
+/* ═══ SHINY BUTTON — STATES ═════════════════════════════════════════════════
+   Companion to css/shiny-button.css (site copy of experiments/shiny-button-states.css + size/anchor rules at the bottom). State lives on the element:
+     data-state = idle | loading | success | error      ·  :disabled
+   Preview-only forced classes: .is-hover .is-focus .is-pressed
+   Markup (labels are <em>, never <span> — the base file styles span::before):
+   <button class="shiny-cta st fxc" data-cell="4" data-r="46" data-decay=".94" data-mode="dots" data-state="idle">
+     <span>
+       <em class="s s-idle">Get unlimited access</em>
+       <em class="s s-busy"><b class="px"><i></i><i></i><i></i></b>Processing…</em>
+       <em class="s s-ok"><svg>✓</svg>Access granted</em>
+       <em class="s s-err"><svg>✕</svg>Try again</em>
+     </span>
+   </button> */
+
+/* ── label stack: all four labels share one grid cell so width never jumps ── */
+.st span{display:inline-grid;place-items:center}
+.st .s{grid-area:1/1;display:inline-flex;align-items:center;gap:.6em;font-style:normal;
+  opacity:0;visibility:hidden;transform:translateY(6px);
+  transition:opacity .25s ease-out,transform .25s ease-out,visibility 0s .25s}
+.st[data-state=idle]    .s-idle,
+.st[data-state=loading] .s-busy,
+.st[data-state=success] .s-ok,
+.st[data-state=error]   .s-err{opacity:1;visibility:visible;transform:none;transition-delay:0s}
+.st .s svg{width:1.15em;height:1.15em;fill:currentColor;flex:none}
+
+/* ── "running" look: hover look is forced on for hover/focus/loading/success/error ── */
+.st:is(.is-hover,.is-focus,[data-state=loading],[data-state=success],[data-state=error]){
+  --gradient-percent:20%;--gradient-angle-offset:95deg;--gradient-shine:var(--shiny-cta-highlight-subtle)}
+.st:is(.is-hover,.is-focus,[data-state=loading],[data-state=success],[data-state=error]),
+.st:is(.is-hover,.is-focus,[data-state=loading],[data-state=success],[data-state=error])::before,
+.st:is(.is-hover,.is-focus,[data-state=loading],[data-state=success],[data-state=error])::after{animation-play-state:running}
+.st:is(.is-hover,.is-focus,[data-state=loading],[data-state=success],[data-state=error]) span::before{opacity:1}
+
+/* ── focus (keyboard): portfolio accent ring, outside the glow ── */
+.st:focus-visible,.st.is-focus{outline:2px solid oklch(0.62 0.23 293);outline-offset:4px}
+
+/* ── pressed ── */
+.st:active,.st.is-pressed{translate:0 1px;filter:brightness(.92)}
+
+/* ── pixel layer (loading sweep + success/error burst) ── */
+.st span::after{
+  content:"";pointer-events:none;position:absolute;inset:0;z-index:-1;border-radius:inherit;opacity:0;
+  background:radial-gradient(circle at 2px 2px,#efe8ff 0.95px,transparent 0) 0 0/4px 4px;
+  --r:0px;
+}
+
+/* loading: band of pixels loops across the pill; border keeps orbiting */
+.st[data-state=loading]{cursor:progress;pointer-events:none}
+.st[data-state=loading] span::after{
+  opacity:1;
+  -webkit-mask-image:linear-gradient(105deg,transparent 38%,#000 50%,transparent 62%);
+          mask-image:linear-gradient(105deg,transparent 38%,#000 50%,transparent 62%);
+  -webkit-mask-size:300% 100%;mask-size:300% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;
+  animation:st-sweep 1.5s linear infinite}
+@keyframes st-sweep{from{-webkit-mask-position:100% 0;mask-position:100% 0}to{-webkit-mask-position:0% 0;mask-position:0% 0}}
+
+/* three-square pixel loader inside the label */
+.st .px{display:inline-flex;gap:3px}
+.st .px i{width:5px;height:5px;background:currentColor;opacity:.25;animation:st-px 1s steps(1) infinite}
+.st .px i:nth-child(2){animation-delay:.2s}.st .px i:nth-child(3){animation-delay:.4s}
+@keyframes st-px{0%{opacity:1}34%,100%{opacity:.25}}
+
+/* success + error: edge/glow colours swap to semantic tokens */
+.st[data-state=success]{--shiny-cta-highlight:oklch(0.62 0.15 150);--shiny-cta-highlight-subtle:oklch(0.80 0.14 150)}
+.st[data-state=error]  {--shiny-cta-highlight:oklch(0.60 0.20 28); --shiny-cta-highlight-subtle:oklch(0.78 0.15 32)}
+
+/* success = distortion wave (JS plays a WebGL colour front from the centre + warps the labels;
+   the success label is held back until the front has passed it) */
+.st .wave-cv{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none;border-radius:inherit}
+.st.waving[data-state=success] .s-ok{transition-delay:.38s}
+.st.warping .s{filter:url(#st-warp)}
+
+/* ── disabled: dead still, desaturated, no hover response ── */
+.st:disabled{cursor:not-allowed;opacity:.45;filter:saturate(.25)}
+.st:disabled,.st:disabled::before,.st:disabled::after,.st:disabled span::before{animation:none}
+.st:disabled::before{opacity:.15}
+.st:disabled span::before{opacity:0}
+.st:disabled:is(:hover,:focus-visible){--gradient-percent:5%;--gradient-angle-offset:0deg;--gradient-shine:white}
+.st:disabled:active{translate:none;filter:saturate(.25)}
+
+@media (prefers-reduced-motion:reduce){
+  .st .px i{animation:none;opacity:.7}
+  .st[data-state=loading] span::after{animation:none;opacity:0}
+  .st .s{transition:none}
+}
+
+/* ── site additions ── */
+a.shiny-cta{display:inline-block;text-decoration:none;text-align:center;white-space:nowrap}
+.shiny-cta .wave-cv,.shiny-cta canvas.fx-cv{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;border-radius:inherit}
+/* medium: sits level with the .btn ghost buttons beside it (native size is 1.125rem / 1.25rem 2.5rem) */
+.shiny-cta--m{padding:.82rem 1.7rem;font-size:.95rem;line-height:1.25}
+
+/* Only ONE shiny button animates at a time. When several are on screen, the first (top-most) stays live;
+   the others rest at a fixed angle (light centred on top) and wake up on hover/focus. JS (shiny-button.js) toggles .still. */
+.shiny-cta.still:not(:hover):not(:focus-visible):not([data-state=loading]):not([data-state=success]),
+.shiny-cta.still:not(:hover):not(:focus-visible):not([data-state=loading]):not([data-state=success])::before,
+.shiny-cta.still:not(:hover):not(:focus-visible):not([data-state=loading]):not([data-state=success])::after,
+.shiny-cta.still:not(:hover):not(:focus-visible):not([data-state=loading]):not([data-state=success]) span::before{
+  animation:none}
+/* resting pose: the light's peak (36° into the conic band) sits dead-centre on the TOP edge → start at -36deg.
+   Also the underlying value the hover animation grows from, so waking up doesn't jump. */
+.shiny-cta.still,.shiny-cta.still::before,.shiny-cta.still::after{--gradient-angle:-36deg}
+
+/* dark theme: soft violet halo so the pill doesn't sink into the background */
+.shiny-cta{box-shadow:inset 0 0 0 1px var(--shiny-cta-bg-subtle),0 8px 26px -12px color-mix(in oklch,var(--accent) 50%,transparent)}
+.shiny-cta:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px var(--shiny-cta-bg-subtle),0 12px 34px -10px color-mix(in oklch,var(--accent) 65%,transparent)}
+
+/* ── light theme: the dark pill sits on cream, so the violet needs more presence ── */
+:root[data-theme="light"] .shiny-cta{
+  --shiny-cta-bg:oklch(0.30 0.13 293);          /* deep brand violet inside, not near-black */
+  --shiny-cta-bg-subtle:oklch(0.40 0.16 293);
+  --shiny-cta-highlight:oklch(0.70 0.25 293);
+  --shiny-cta-highlight-subtle:oklch(0.78 0.20 293);
+  box-shadow:inset 0 0 0 1px var(--shiny-cta-bg-subtle),
+    0 10px 28px -10px color-mix(in oklch,var(--accent) 55%,transparent)}
+:root[data-theme="light"] .shiny-cta:is(:hover,:focus-visible){
+  box-shadow:inset 0 0 0 1px var(--shiny-cta-bg-subtle),
+    0 14px 34px -8px color-mix(in oklch,var(--accent) 70%,transparent)}
+:root[data-theme="light"] .shiny-cta::before{opacity:.6}
+
+/* keyboard focus ring for every shiny button (pages with their own :focus-visible, e.g. archive, would otherwise win) */
+.shiny-cta:focus-visible{outline:2px solid var(--accent,oklch(0.62 0.23 293));outline-offset:4px}

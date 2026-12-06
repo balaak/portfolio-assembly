@@ -1,0 +1,15 @@
+/* ═══ SECONDARY BUTTON (chosen: A · plain outline) ═══════════════════════════
+   Pairs with .shiny-cta (primary). Same height/type as .shiny-cta--m, no animation at all:
+   hairline outline; hover = violet edge + soft violet wash. Markup: <a class="btn-sec">Label</a> */
+.btn-sec{
+  position:relative;display:inline-block;text-decoration:none;white-space:nowrap;cursor:pointer;
+  padding:.82rem 1.7rem;font:500 .95rem/1.25 var(--font-sans);border-radius:var(--r-pill,999px);
+  color:var(--ink);background:transparent;border:1px solid var(--border-strong);
+  transition:border-color .3s,background .3s,color .3s,translate .1s}
+.btn-sec:hover{border-color:color-mix(in oklch,var(--accent) 85%,transparent);background:color-mix(in oklch,var(--accent) 14%,transparent)}
+.btn-sec:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.btn-sec:active{translate:0 1px;background:color-mix(in oklch,var(--accent) 20%,transparent)}
+.btn-sec:disabled,.btn-sec[aria-disabled=true]{opacity:.45;cursor:not-allowed;pointer-events:none;border-color:var(--border);background:transparent}
+/* hero island is always dark: pin to the fixed hero-ink tokens (as the old ghost did) */
+.hero-cta .btn-sec{border-color:color-mix(in oklch,var(--accent) 52%,transparent);color:var(--hero-ink-2)}
+.hero-cta .btn-sec:hover{border-color:color-mix(in oklch,var(--accent) 85%,transparent);color:var(--hero-ink);background:color-mix(in oklch,var(--accent) 14%,transparent)}
