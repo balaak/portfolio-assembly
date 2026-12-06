@@ -1,5 +1,6 @@
 /* ═══ FONTS (self-hosted) ═══════════════════════════════════════════════════ */
 @font-face{font-family:'Geist';src:url('../assets/fonts/geist/Geist-Variable.woff2') format('woff2');font-weight:100 900;font-display:swap}
+@font-face{font-family:'Noto Kufi Arabic';src:url('../assets/fonts/noto-kufi/NotoKufiArabic-500.woff2') format('woff2');font-weight:500;font-display:swap;unicode-range:U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF}
 /* Anderson Grotesk — TEST (OTF, not yet woff2-optimised). Light/Regular/Bold/Ultrabold. */
 @font-face{font-family:'Anderson Grotesk';src:url('../assets/fonts/anderson/AndersonGrotesk-Light.otf') format('opentype');font-weight:300;font-display:swap}
 @font-face{font-family:'Anderson Grotesk';src:url('../assets/fonts/anderson/AndersonGrotesk-Regular.otf') format('opentype');font-weight:400 500;font-display:swap}

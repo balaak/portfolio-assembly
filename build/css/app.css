@@ -42,9 +42,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible{
 
 /* ═══ PROGRESS + PRELOADER ═════════════════════════════════════════════════ */
 #progress{position:fixed;top:0;left:0;height:2px;width:0;background:var(--accent);z-index:300;transition:width .1s linear}
-#preloader{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;transition:opacity .55s ease}
-#preloader-count{font-family:var(--font-mono);font-size:clamp(4rem,13vw,9rem);font-weight:500;color:var(--ink);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-#preloader-count::after{content:"";display:inline-block;width:.14em;height:.14em;border-radius:50%;background:var(--accent);margin-left:.12em;vertical-align:baseline}
+#preloader{position:fixed;inset:0;z-index:500;background:var(--bg);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:clamp(14px,2.2vw,28px);transition:opacity .55s ease}
+#preloader-greet{font-family:var(--font-sans),'SF Arabic','Geeza Pro',sans-serif;font-size:clamp(4rem,13vw,9rem);font-weight:500;color:var(--ink);line-height:1.35;height:1.35em;display:flex;align-items:center;justify-content:center;text-align:center;letter-spacing:-.02em;opacity:1;transition:opacity .25s ease}
+#preloader-greet.out{opacity:0}
+#preloader-greet{white-space:nowrap}
+#preloader-greet[lang="ar"]{font-family:'Noto Kufi Arabic',sans-serif}
+#preloader-count{font-family:var(--font-mono);font-size:clamp(.95rem,1.6vw,1.2rem);font-weight:500;color:var(--ink-muted);line-height:1;font-variant-numeric:tabular-nums;letter-spacing:.18em;min-width:3ch;text-align:center;display:inline-flex;align-items:center;gap:.9em}
+#preloader-count::before,#preloader-count::after{content:"";width:.4em;height:.4em;border-radius:50%;background:var(--accent)}
 
 /* ═══ NAV ══════════════════════════════════════════════════════════════════ */
 .nav{position:fixed;top:0;left:0;width:100%;height:var(--nav-h);z-index:200;display:flex;align-items:center;border-bottom:1px solid transparent;transition:background .3s,border-color .3s,box-shadow .3s}
@@ -603,3 +607,4 @@ footer{border-top:1px solid var(--border);padding:clamp(56px,8vw,96px) 0 40px;ma
 .theme-btn{transition:border-color .2s,color .2s,transform .1s,scale 160ms var(--press-ease)}
 .chip-filter,.radio-pill{transition:all .2s,scale 160ms var(--press-ease)}
 .btn:not(.btn-sec,.shiny-cta):active,.theme-btn:active,.chip-filter:active,.radio-pill:active{scale:.97}
+
