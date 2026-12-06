@@ -593,3 +593,13 @@ footer{border-top:1px solid var(--border);padding:clamp(56px,8vw,96px) 0 40px;ma
 .reveal{opacity:0;transform:translateY(28px);transition:opacity .8s ease,transform .8s var(--ease-wipe)}
 .reveal.in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}.reveal{opacity:1;transform:none}.marquee-track{animation:none}}
+
+/* ── press feedback — scale(.97) on :active (skill audit #4, approved by Bala).
+   Uses the independent `scale` property so it never fights the transform that
+   JS/hover already sets on these elements. .btn-sec + .shiny-cta have their own. */
+.btn:not(.btn-sec,.shiny-cta),.theme-btn,.chip-filter,.radio-pill{
+  --press-ease:cubic-bezier(.23,1,.32,1)}
+.btn:not(.btn-sec,.shiny-cta){transition:background .25s,color .25s,border-color .25s,transform .1s,scale 160ms var(--press-ease)}
+.theme-btn{transition:border-color .2s,color .2s,transform .1s,scale 160ms var(--press-ease)}
+.chip-filter,.radio-pill{transition:all .2s,scale 160ms var(--press-ease)}
+.btn:not(.btn-sec,.shiny-cta):active,.theme-btn:active,.chip-filter:active,.radio-pill:active{scale:.97}
