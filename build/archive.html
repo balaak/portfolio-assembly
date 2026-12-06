@@ -7,6 +7,8 @@
 <link rel="icon" href="data:," />
 <link rel="preload" as="font" type="font/woff2" href="./assets/fonts/geist/Geist-Variable.woff2" crossorigin />
 <link rel="stylesheet" href="./css/tokens.css" />
+<link rel="stylesheet" href="./css/shiny-button.css?v=6" />
+<link rel="stylesheet" href="./css/shiny-button-states.css?v=11" />
 <style>
   /* ═══ ARCHIVE ═══════════════════════════════════════════════════════
      One body of work, two readings: a wall you roam (drag / wheel / arrows,
@@ -148,10 +150,10 @@
   .landing h2{margin-top:16px;font-size:clamp(36px,4.6vw,62px);font-weight:500;letter-spacing:-.035em;line-height:1.02;
     background:linear-gradient(180deg,#fbf9f3 30%,oklch(0.80 0.02 85));-webkit-background-clip:text;background-clip:text;color:transparent}
   .landing p{margin:18px auto 0;max-width:460px;color:oklch(0.80 0.014 85);font-size:clamp(15px,1.5vw,18px);line-height:1.55}
-  .cta{margin-top:28px;height:52px;padding:0 28px;border-radius:var(--r-pill);background:var(--accent);color:var(--accent-ink);
-    font-weight:500;display:inline-flex;align-items:center;gap:10px;transition:transform .15s}
-  .cta:hover{transform:translateY(-1px)}
-  @media (max-width:640px){.cta{width:100%;justify-content:center}.landing p{max-width:none}}
+  /* CTA = the site's primary shiny button (css/shiny-button*.css + js/shiny-button.js) */
+  .landing .shiny-cta{margin-top:28px}
+  #open:focus-visible{outline:none} /* auto-focused on load: the lit glow is the focus cue, no extra ring */
+  @media (max-width:640px){#open{width:100%}.landing p{max-width:none}}
   .intro-wrap.opening{background:transparent}
   .intro-wrap.opening .ascii{opacity:0}
   .intro-wrap.opening .landing{opacity:0;transform:translateY(-12px) scale(1.04)}
@@ -253,7 +255,7 @@
     <p class="mono" data-range>Index</p>
     <h2 id="introTitle">Everything else I’ve made.</h2>
     <p>Shots, case studies and experiments, all on one wall. Roam it freely, or read it in order, year by year.</p>
-    <button class="cta" id="open">Open the archive <span aria-hidden="true">→</span></button>
+    <button class="shiny-cta shiny-cta--m st fxc" id="open" data-state="idle"><span><em class="s s-idle">Open the archive →</em><em class="s s-busy"><b class="px"><i></i><i></i><i></i></b>Opening…</em></span></button>
   </section>
 </div>
 
@@ -270,6 +272,23 @@
   </section>
 </div>
 
+<script src="./js/shiny-button.js?v=4" defer></script>
+<script>
+/* "Open the archive": a short, deliberate loading beat, then it proceeds. Registered before the page's own
+   handlers (this classic script runs before the module), so it can hold the first click and replay it. */
+(() => {
+  const b = document.getElementById('open');
+  if (!b) return;
+  const ms = matchMedia('(prefers-reduced-motion:reduce)').matches ? 350 : 1300;
+  b.addEventListener('click', (e) => {
+    if (b._go) return;                                   // replayed click → let the page handle it
+    e.stopImmediatePropagation(); e.preventDefault();
+    if (b.dataset.state === 'loading') return;
+    b.dataset.state = 'loading'; b.setAttribute('aria-busy', 'true');
+    setTimeout(() => { b._go = true; b.click(); }, ms);
+  }, { capture: true });
+})();
+</script>
 <script>
 /* Full-page "ribbons of light" backdrop for the archive intro. Original vanilla canvas, no deps. */
 (()=>{
